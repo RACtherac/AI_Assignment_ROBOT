@@ -5,11 +5,13 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyController))]
 public class EnemyBehavior : MonoBehaviour
 {
+    private PersonalityManager personalityManager;
     EnemyController controller;
     private void Awake()
     {
         // controller has the animations + moving + shooting
         controller = GetComponent<EnemyController>();
+        personalityManager = GetComponent<PersonalityManager>();
     }
 
     private void Start()
@@ -106,11 +108,48 @@ public class EnemyBehavior : MonoBehaviour
 
         // Remember! The shoot buffer is not part of the grid positions,
         // It only lives in world position.
-        controller.AddShootBuffer(transform.position + new Vector3(10, 0, 0));
-        controller.AddShootBuffer(transform.position + new Vector3(-10, 0, 0));
-        controller.AddShootBuffer(transform.position + new Vector3(0, 0, 10));
-        controller.AddShootBuffer(transform.position + new Vector3(0, 0, -10));
+        //controller.AddShootBuffer(transform.position + new Vector3(10, 0, 0));
+        //controller.AddShootBuffer(transform.position + new Vector3(-10, 0, 0));
+        //controller.AddShootBuffer(transform.position + new Vector3(0, 0, 10));
+        //controller.AddShootBuffer(transform.position + new Vector3(0, 0, -10));
 
+
+        switch (personalityManager.CurrentPersonality)
+        {
+            case EnemyPersonality.Aggresive:
+
+                // Fires in all directions.
+                controller.AddShootBuffer(transform.position + new Vector3(10, 0, 0));
+                controller.AddShootBuffer(transform.position + new Vector3(-10, 0, 0));
+                controller.AddShootBuffer(transform.position + new Vector3(0, 0, 10));
+                controller.AddShootBuffer(transform.position + new Vector3(0, 0, -10));
+
+                break;
+
+            case EnemyPersonality.Tactical:
+
+                // Fires in two directions.
+                controller.AddShootBuffer(transform.position + new Vector3(10, 0, 0));
+                controller.AddShootBuffer(transform.position + new Vector3(0, 0, 10));
+
+                break;
+
+            case EnemyPersonality.Patrol:
+
+                // Fires occasionally in one direction.
+                controller.AddShootBuffer(transform.position + new Vector3(10, 0, 0));
+
+                break;
+
+            case EnemyPersonality.Cowardly:
+
+                // Fires in two directions while retreating behavior
+                // is implemented.
+                controller.AddShootBuffer(transform.position + new Vector3(-10, 0, 0));
+                controller.AddShootBuffer(transform.position + new Vector3(0, 0, -10));
+
+                break;
+        }
         return path;
     }
 }
